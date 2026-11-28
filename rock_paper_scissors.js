@@ -27,46 +27,67 @@ function getHumanChoice(){
   return choice;
 }
 
+// get the buttons
+const buttons = document.querySelectorAll(".humanChoice");
 
 
+let humanScore = 0;
+let computerScore = 0;
+let round = 0;
 
+function playRound(humanChoice){
+  // If it's a draw
+  document.getElementById("FinalResult").innerText = '';
 
-function playGame(noRounds = 5){
-  let humanScore = 0;
-  let computerScore = 0;
+  let computerChoice = getComputerChoice();
+  let result = '';
+  if (humanChoice.toLowerCase() === computerChoice){
+    result = `Both chose ${humanChoice} It's a draw!`;
+    round++;
+  }
+  // If the Human Wins
+  else if ((humanChoice.toLowerCase()== "rock" && computerChoice == "scissors") || 
+  (humanChoice.toLowerCase()== "paper" && computerChoice == "rock") ||
+  (humanChoice.toLowerCase()== "scissors" && computerChoice == "paper")){
+    result = `You Won!! ${humanChoice.toLowerCase()} beats ${computerChoice}!!`;
+    humanScore++;
+    round++;
+  }
+  //If the Human loses
+  else{
+    result = `You Lost!! ${computerChoice} beats ${humanChoice.toLowerCase()}!!\n\n`;
+    computerScore++;
+    round++;
+  }
+  document.getElementById("Result").innerText = `Round: ${round} \n\n`+ result ;
 
-  function playRound(humanChoice,computerChoice){
-    // If it's a draw
-    if (humanChoice.toLowerCase() === computerChoice){
-      alert(`Both chose ${humanChoice} It's a draw!`)
+  if (round === 5 || humanScore >= 3 || computerScore >= 3){
+    let message = ``;
+    if(humanScore > computerScore) {
+      message = `Congratulations! You won the Game!!! \n\n Your Score: ${humanScore} \n\n Computer Score ${computerScore}`;
     }
-    // If the Human Wins
-    else if ((humanChoice.toLowerCase()== "rock" && computerChoice == "scissors") || 
-    (humanChoice.toLowerCase()== "paper" && computerChoice == "rock") ||
-    (humanChoice.toLowerCase()== "scissors" && computerChoice == "paper")){
-      alert(`You Won!! ${humanChoice.toLowerCase()} beats ${computerChoice}!!`);
-      humanScore++ ;
-    }
-    //If the Human loses
+
+    else if(computerScore > humanScore){
+      message = `Good try! Unfortunately you've lost the Game... \n\n Your Score: ${humanScore} \n\n Computer Score ${computerScore}`;
+
+    } 
+
     else{
-      alert(`You Lost!! ${computerChoice} beats ${humanChoice.toLowerCase()}!!`);
-      computerScore++;
+      message = `The game ended in a Tie!! \n\n Your Score: ${humanScore} \n\n Computer Score ${computerScore}`;
     }
-  }
-
-  for (let i = 1; i<=noRounds; i++){
-    console.log("here");
-    const humanSelection = getHumanChoice();
-    const computerSelection = getComputerChoice();
-    playRound(humanSelection,computerSelection);
-  }
-  if(humanScore > computerScore) {
-    alert(`Congratulations! You won the Game by winning ${humanScore} Rounds`);
-  }else if(computerScore > humanScore){
-    alert(`Good try! Unfortunately you've lost the Game by losing ${computerScore} Rounds`);
-  }else{
-    alert("The game ended in a Tie!!");
+    document.getElementById("FinalResult").innerText = message;
+    humanScore = 0;
+    computerScore = 0;
+    round = 0;
   }
 }
-const noRounds = Number(prompt("Welcome to Rock Paper Scissors!! How many rounds would you like to play?"));
-playGame(noRounds);
+
+// listen in for a button being "clicked" and play round based on the choices
+
+buttons.forEach(button => {button.addEventListener("click",function(){
+  playRound(button.value);
+  })
+})
+
+
+
